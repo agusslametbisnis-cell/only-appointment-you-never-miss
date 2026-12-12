@@ -6,6 +6,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 // newlines, and length counted in Unicode code points (the star glyphs
 // are multi-byte in UTF-8 but one character each).
 const MAX_ENTRY_LENGTH = 199;
+const RATING_GLYPHS = 5;
 const STAR_RATING = /^[★☆]{5} /;
 
 const ENTRY_LINE =
@@ -18,6 +19,11 @@ function validateEntry(line: string): void {
   if (/[\r\n\t]/.test(line)) {
     throw new Error("entry line must be a single line without newlines or tabs");
   }
+  // Other C0/C1 control characters (bell, escape, NUL, ...) could corrupt
+  // the graded text file or hide content from a plain-text review.
+  if (/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F]/.test(line)) {
+    throw new Error("entry line must not contain control characters");
+  }
   // Leading/trailing spaces would waste characters and could make the
   // graded line differ from the reviewed one, so reject them outright.
   if (line !== line.trim()) {
@@ -28,7 +34,9 @@ function validateEntry(line: string): void {
   }
   // The review is a one-star verdict, so exactly one glyph may be filled;
   // a stray extra filled star would contradict the packet's complaint.
-  const filledStars = [...line.slice(0, 5)].filter((g) => g === "★").length;
+  const filledStars = [...line.slice(0, RATING_GLYPHS)].filter(
+    (g) => g === "★",
+  ).length;
   if (filledStars !== 1) {
     throw new Error(`entry line must show exactly one filled star, got ${filledStars}`);
   }
