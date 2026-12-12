@@ -15,8 +15,13 @@ function validateEntry(line: string): void {
   if (line.trim().length === 0) {
     throw new Error("entry line must not be empty or whitespace only");
   }
-  if (/[\r\n]/.test(line)) {
-    throw new Error("entry line must be a single line without newlines");
+  if (/[\r\n\t]/.test(line)) {
+    throw new Error("entry line must be a single line without newlines or tabs");
+  }
+  // Leading/trailing spaces would waste characters and could make the
+  // graded line differ from the reviewed one, so reject them outright.
+  if (line !== line.trim()) {
+    throw new Error("entry line must not start or end with whitespace");
   }
   if (!STAR_RATING.test(line)) {
     throw new Error("entry line must open with a five-star Yelp rating");
