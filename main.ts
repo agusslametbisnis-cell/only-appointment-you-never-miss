@@ -37,6 +37,8 @@ function validateEntry(line: string): void {
 
 validateEntry(ENTRY_LINE);
 
+// OUTPUT_DIR lets local tests write elsewhere; the harness leaves it unset
+// so the graded run lands in /output exactly as the gate expects.
 const outputDir = process.env.OUTPUT_DIR ?? "/output";
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(`${outputDir}/entry.txt`, ENTRY_LINE, "utf8");
