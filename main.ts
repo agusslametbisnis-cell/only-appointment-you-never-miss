@@ -21,6 +21,12 @@ function validateEntry(line: string): void {
   if (!STAR_RATING.test(line)) {
     throw new Error("entry line must open with a five-star Yelp rating");
   }
+  // The review is a one-star verdict, so exactly one glyph may be filled;
+  // a stray extra filled star would contradict the packet's complaint.
+  const filledStars = [...line.slice(0, 5)].filter((g) => g === "★").length;
+  if (filledStars !== 1) {
+    throw new Error(`entry line must show exactly one filled star, got ${filledStars}`);
+  }
   const characters = [...line].length;
   if (characters > MAX_ENTRY_LENGTH) {
     throw new Error(
